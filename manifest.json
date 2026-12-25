@@ -1,0 +1,12 @@
+{
+  "name": "هوشت چقدره؟",
+  "short_name": "هوشت چقدره؟",
+  "description": "بازی هوش و اطلاعات عمومی",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102d25",
+  "theme_color": "#102d25",
+  "lang": "fa",
+  "dir": "rtl"
+}
