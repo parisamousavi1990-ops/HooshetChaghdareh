@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102d25">
+<title>هوشت چقدره؟</title>
+<style>
+:root{--green:#16a34a;--dark:#102d25;--ink:#17231e;--muted:#66736d;--red:#e5484d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;color:white;background:linear-gradient(180deg,#071d19aa,#071d19dd),radial-gradient(ellipse at 50% 20%,#42a85b 0,#174d39 48%,#09251f 100%)}
+.wrap{max-width:520px;margin:auto;padding:20px 16px 38px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.panel{background:#ffffffee;color:var(--ink);border-radius:26px;padding:22px;box-shadow:0 18px 55px #0005}
+h1{font-size:clamp(32px,8vw,46px);margin:0 0 8px;text-align:center;color:#fff}
+.sub{text-align:center;color:#d1fae5;margin:0 0 22px}.logo{font-size:52px;text-align:center}
+button{border:0;border-radius:15px;padding:15px 18px;font:bold 16px Tahoma;cursor:pointer}
+.primary{background:linear-gradient(135deg,#22c55e,#15803d);color:white;width:100%;margin-top:12px}
+.secondary{background:#e8f5ec;color:#176236;width:100%;margin-top:10px}
+.hidden{display:none!important}.top{display:flex;justify-content:space-between;color:#eafff1;margin-bottom:12px;font-weight:bold}
+.progress{height:9px;background:#ffffff55;border-radius:20px;overflow:hidden;margin-bottom:16px}.bar{height:100%;background:#86efac}
+.photo{height:250px;background:#e7f5eb;border-radius:19px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}.loading{color:#31724a;padding:20px;text-align:center}
+.prompt{text-align:center;font-size:20px;font-weight:bold;margin:17px 0}
+input{width:100%;border:2px solid #d5e6da;border-radius:14px;padding:15px;font:16px Tahoma}
+.lives{text-align:center;margin:12px;color:#d92d39;font-size:24px}
+.feedback,.hint{text-align:center;min-height:24px;font-size:14px;font-weight:bold;margin-top:8px}
+.feedback{color:#b4232c}.hint{color:#14532d;background:#dcfce7;border-radius:12px;padding:10px;line-height:1.8}
+.stats{display:flex;gap:10px;margin:12px 0}.stat{flex:1;background:#eef7f0;border-radius:13px;padding:10px;text-align:center;font-size:13px;color:#496253}.stat b{display:block;color:#176236;font-size:20px;margin-top:4px}
+.end{text-align:center}.end .big{font-size:56px}
+</style></head>
+<body><main class="wrap">
+<section id="home"><div class="logo">⚽🧠</div><h1>هوشت چقدره؟</h1><p class="sub">چهره بازیکن رو بشناس!</p>
+<div class="panel"><div class="stats"><div class="stat">بازیکن‌ها<b>۲۰</b></div><div class="stat">مرحله‌ها<b>۲۰</b></div><div class="stat">فرصت<b>۳</b></div></div>
+<button class="primary" id="start">شروع بازی</button><button class="secondary" id="continue">ادامه بازی</button><button class="secondary" id="record">رکورد من</button>
+<p style="text-align:center;color:#66736d;font-size:12px;line-height:1.8">عکس‌ها از ویکی‌پدیا دریافت می‌شوند؛ اینترنت لازم است.<br>سازنده: علیرضا جودکی</p></div></section>
+<section id="game" class="hidden"><div class="top"><span id="stage"></span><span id="score"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="panel"><div class="photo" id="photo"><div class="loading">در حال دریافت عکس…</div></div><div class="prompt">این بازیکن کیست؟</div>
+<input id="answer" autocomplete="off" placeholder="نام بازیکن را بنویس…"><div class="lives" id="lives"></div>
+<div class="feedback" id="feedback"></div><div class="hint hidden" id="hint"></div>
+<button class="primary" id="submit">ثبت پاسخ</button><button class="secondary" id="homeBtn">بازگشت به صفحه اصلی</button></div></section>
+<section id="result" class="hidden"><div class="panel end"><div class="big" id="icon">🏆</div><h2 id="title"></h2><p id="message"></p><button class="primary" id="next">شروع دور جدید</button><button class="secondary" id="retry">تلاش دوباره</button><button class="secondary" id="resultHome">صفحه اصلی</button></div></section>
+</main>
+<script>
+const players=[
+["Lionel Messi",["مسی","لیونل مسی","lionel messi"],"اهل آرژانتین است و قهرمان جام جهانی شده است."],
+["Cristiano Ronaldo",["رونالدو","کریستیانو رونالدو","cristiano ronaldo"],"اهل پرتغال است و سابقه بازی در رئال مادرید و منچستریونایتد را دارد."],
+["Kylian Mbappé",["امباپه","کیلیان امباپه","kylian mbappe","kylian mbappé"],"ستاره فرانسوی است و سابقه بازی در پاری‌سن‌ژرمن را دارد."],
+["Erling Haaland",["هالند","ارلینگ هالند","erling haaland"],"مهاجم نروژی منچسترسیتی است."],
+["Neymar",["نیمار","نیمار جونیور","neymar"],"ستاره برزیلی است و در بارسلونا بازی کرده است."],
+["Mohamed Salah",["محمد صلاح","صلاح","mohamed salah"],"بازیکن مصری و ستاره سابق لیورپول است."],
+["Kevin De Bruyne",["دی بروینه","کوین دی بروینه","kevin de bruyne"],"هافبک بلژیکی است و سال‌ها در منچسترسیتی بازی کرد."],
+["Jude Bellingham",["بلینگام","جود بلینگام","jude bellingham"],"هافبک انگلیسی رئال مادرید است."],
+["Vinícius Júnior",["وینیسیوس","وینیسیوس جونیور","vinicius junior"],"وینگر برزیلی رئال مادرید است."],
+["Harry Kane",["هری کین","کین","harry kane"],"مهاجم انگلیسی بایرن مونیخ است."],
+["Robert Lewandowski",["لواندوفسکی","روبرت لواندوفسکی","robert lewandowski"],"مهاجم لهستانی است و برای بارسلونا بازی کرده است."],
+["Luka Modrić",["مودریچ","لوکا مودریچ","luka modric"],"هافبک کروات و برنده توپ طلاست."],
+["Sadio Mané",["مانی","ساديو مانه","ساديو مانی","sadio mane"],"ستاره سنگالی است و سابقه بازی در لیورپول دارد."],
+["Son Heung-min",["سون","سون هیونگ مین","son heung min"],"فوتبالیست کره‌ای و کاپیتان تیم ملی کشورش است."],
+["Bukayo Saka",["ساکا","بوکایو ساکا","bukayo saka"],"وینگر انگلیسی آرسنال است."],
+["Phil Foden",["فودن","فیل فودن","phil foden"],"بازیکن انگلیسی منچسترسیتی است."],
+["Antoine Griezmann",["گریزمان","آنتوان گریزمان","antoine griezmann"],"مهاجم فرانسوی است و در اتلتیکو مادرید بازی کرده است."],
+["Lautaro Martínez",["لائوتارو","لائوتارو مارتینز","lautaro martinez"],"مهاجم آرژانتینی اینتر میلان است."],
+["Rodri",["رودری","رودری هرناندز","rodri"],"هافبک اسپانیایی و برنده توپ طلاست."],
+["Pedri",["پدری","pedri"],"هافبک جوان اسپانیایی بارسلوناست."]
+];
+let order=[],stage=0,lives=3,score=0,record=0,failed=false;
+const $=id=>document.getElementById(id), fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[^a-z0-9\u0600-\u06ff]/g,"")}
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function save(){localStorage.setItem("hooshAndroid",JSON.stringify({stage,score,record,order}))}
+function load(){try{let x=JSON.parse(localStorage.getItem("hooshAndroid"));if(x){stage=x.stage||0;score=x.score||0;record=x.record||0;order=x.order||[]}}catch(e){}}
+function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function startGame(fresh){if(fresh){stage=0;score=0;order=shuffle(players).map(p=>p[0])}else if(order.length!==players.length){order=shuffle(players).map(p=>p[0]);stage=0;score=0}lives=3;failed=false;save();show("game");render()}
+function render(){let p=players.find(x=>x[0]===order[stage]);$("stage").textContent=`مرحله ${fa(stage+1)} از ${fa(order.length)}`;$("score").textContent=`امتیاز: ${fa(score)}`;$("bar").style.width=((stage+1)/order.length*100)+"%";$("answer").value="";$("feedback").textContent="";$("hint").textContent="";$("hint").classList.add("hidden");$("lives").textContent="❤️ ".repeat(lives).trim();$("photo").innerHTML='<div class="loading">در حال دریافت عکس بازیکن…</div>';$("answer").disabled=false;$("submit").disabled=false;loadPhoto(p[0])}
+async function loadPhoto(name){let box=$("photo");try{let r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(name));if(!r.ok)throw 0;let d=await r.json();if(d.thumbnail&&d.thumbnail.source){box.innerHTML="";let im=document.createElement("img");im.alt="عکس "+name;im.src=d.thumbnail.source;im.onerror=()=>box.innerHTML='<div class="loading">عکس در دسترس نیست؛ اینترنت را بررسی کن.</div>';box.appendChild(im)}else box.innerHTML='<div class="loading">عکس در دسترس نیست.</div>'}catch(e){box.innerHTML='<div class="loading">دریافت عکس ممکن نشد؛ اتصال اینترنت را بررسی کن.</div>'}}
+function check(){if(failed)return;let p=players.find(x=>x[0]===order[stage]),v=norm($("answer").value);if(!v)return;let answers=[p[0],...p[1]].map(norm);if(answers.includes(v)){score+=10;record=Math.max(record,score);save();$("feedback").style.color="#15803d";$("feedback").textContent="آفرین! پاسخ درست بود. ✅";$("answer").disabled=true;$("submit").disabled=true;setTimeout(()=>{if(stage===order.length-1)finish(true);else{stage++;lives=3;save();render()}},700)}else{lives--;$("lives").textContent="❤️ ".repeat(lives).trim();$("feedback").textContent="اشتباهه! دوباره تلاش کن.";if(lives===1){$("hint").textContent="💡 راهنمایی: "+p[2];$("hint").classList.remove("hidden")};if(lives===0){failed=true;$("answer").disabled=true;$("submit").disabled=true;save();setTimeout(()=>finish(false),500)}}}
+function finish(win){show("result");$("icon").textContent=win?"🏆":"🔒";$("title").textContent=win?"آفرین! همه مرحله‌ها تمام شد.":"سه فرصتت تمام شد";$("message").textContent=win?`امتیاز نهایی: ${fa(score)}`:"برای عبور از این مرحله، دوباره همین مرحله را حل کن. پاسخ نمایش داده نمی‌شود."; $("next").classList.toggle("hidden",!win);$("retry").classList.toggle("hidden",win);save()}
+$("start").onclick=()=>startGame(true);$("continue").onclick=()=>{load();if(!order.length)startGame(true);else startGame(false)};$("record").onclick=()=>alert("بیشترین امتیاز: "+fa(record));$("submit").onclick=check;$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});$("homeBtn").onclick=()=>{save();show("home")};$("resultHome").onclick=()=>show("home");$("retry").onclick=()=>{lives=3;failed=false;show("game");render()};$("next").onclick=()=>startGame(true);load();
+</script></body></html>
