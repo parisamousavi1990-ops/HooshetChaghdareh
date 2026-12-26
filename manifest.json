@@ -1,3 +1,4 @@
+
 {
   "name": "هوشت چقدره؟",
   "short_name": "هوشت چقدره",
@@ -16,7 +17,7 @@
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512-new.png",
       "sizes": "512x512",
       "type": "image/png"
     }
